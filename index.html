@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Party-Drehscheibe: Drehe das Rad und lose aus, ob der Begriff gelegt, pantomimisch dargestellt, erklärt oder gezeichnet wird. Mit Timer und Zufalls-Begriffen.">
+    <meta name="theme-color" content="#0f172a">
+    <title>Party-Drehscheibe: Legen, Pantomime, Erklären, Zeichnen</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Kopfzeile -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">🎡</div>
+            <div>
+                <h1 class="brand-title">Party-Drehscheibe</h1>
+                <p class="brand-sub">Legen • Pantomime • Erklären • Zeichnen</p>
+            </div>
+        </div>
+
+        <div class="topbar-actions">
+            <span class="kbd-hint">
+                <kbd>Leertaste</kbd> zum Drehen
+            </span>
+            <button id="soundToggleBtn" class="pill-btn" type="button" title="Ton an/aus" aria-pressed="true">
+                <span id="soundIcon" class="pill-icon" aria-hidden="true">🔊</span>
+                <span id="soundLabel" class="pill-label">Ton an</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hauptbereich -->
+    <main class="layout">
+
+        <!-- Linke Spalte: das Rad -->
+        <section class="wheel-col" aria-label="Glücksrad">
+            <div class="wheel-wrap">
+                <div class="wheel-halo" aria-hidden="true"></div>
+
+                <!-- Zeiger oben in der Mitte -->
+                <div id="wheelPointer" class="wheel-pointer" aria-hidden="true">
+                    <svg width="52" height="58" viewBox="0 0 52 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M26 55L6 16C3.5 11 7.2 5 12.8 5H39.2C44.8 5 48.5 11 46 16L26 55Z" fill="#FACC15" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+                        <circle cx="26" cy="17" r="6" fill="#1E293B"/>
+                    </svg>
+                </div>
+
+                <!-- Das Rad -->
+                <canvas id="wheelCanvas" width="700" height="700" class="wheel-canvas" role="img" aria-label="Glücksrad mit acht Feldern: Sachen legen, Pantomime, Erklären und Zeichnen, jede Kategorie zweimal"></canvas>
+
+                <!-- Knopf in der Radmitte -->
+                <button id="centerSpinBtn" class="hub-btn" type="button" aria-label="Rad drehen">
+                    <span class="hub-small">Start</span>
+                    <span class="hub-big">DREHEN</span>
+                </button>
+            </div>
+
+            <div class="spin-row">
+                <button id="mainSpinBtn" class="btn-3d" type="button">
+                    <span aria-hidden="true">🎲</span>
+                    <span id="spinBtnText">Jetzt drehen!</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Rechte Spalte: Ergebnis, Timer, Legende -->
+        <section class="side-col">
+
+            <!-- 1. Ergebnis -->
+            <div id="resultCard" class="card card-result" aria-live="polite">
+                <div id="resultGlow" class="result-glow" aria-hidden="true"></div>
+
+                <div class="card-head">
+                    <span class="badge">Aktuelle Aufgabe</span>
+                    <span id="spinCounter" class="muted small">Runde #0</span>
+                </div>
+
+                <div class="result-body">
+                    <div id="resultIconBox" class="result-icon" aria-hidden="true">🎯</div>
+                    <div>
+                        <h2 id="resultTitle" class="result-title">Bereit?</h2>
+                        <p id="resultPrompt" class="result-prompt">
+                            Drehe das Rad, um deine Kategorie für diese Spielrunde auszulosen!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Zufalls-Begriff -->
+                <div class="word-area">
+                    <div class="word-row">
+                        <span class="muted small">Keine Spielkarten zur Hand?</span>
+                        <button id="wordBtn" class="chip-btn" type="button">
+                            <span aria-hidden="true">💡</span> Zufalls-Begriff
+                        </button>
+                    </div>
+                    <div id="wordBox" class="word-box" hidden>
+                        <div>
+                            <span class="word-label">Geheimer Begriff:</span>
+                            <span id="secretWordText" class="word-text"></span>
+                        </div>
+                        <button id="hideWordBtn" class="ghost-btn" type="button">
+                            Verbergen <span aria-hidden="true">🙈</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Timer -->
+            <div class="card card-timer">
+                <div class="card-head">
+                    <div class="timer-title">
+                        <span aria-hidden="true">⏱️</span>
+                        <h3>Runden-Timer</h3>
+                    </div>
+                    <div class="presets" role="group" aria-label="Dauer wählen">
+                        <button class="preset-btn" type="button" data-seconds="45">45s</button>
+                        <button class="preset-btn is-active" type="button" data-seconds="60">60s</button>
+                        <button class="preset-btn" type="button" data-seconds="90">90s</button>
+                    </div>
+                </div>
+
+                <div class="timer-track" aria-hidden="true">
+                    <div id="timerBar" class="timer-bar"></div>
+                </div>
+
+                <div class="timer-row">
+                    <div id="timerDisplay" class="timer-display" role="timer" aria-live="off">01:00</div>
+                    <div class="timer-controls">
+                        <button id="timerStartBtn" class="timer-start" type="button">
+                            <span id="timerBtnIcon" aria-hidden="true">▶</span>
+                            <span id="timerBtnText">Start</span>
+                        </button>
+                        <button id="timerResetBtn" class="icon-btn" type="button" title="Zurücksetzen" aria-label="Timer zurücksetzen">↺</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Legende -->
+            <div class="card card-legend">
+                <div class="legend-head">
+                    <span>Kategorien auf dem Rad</span>
+                    <span>Jede 2× gegenüberliegend</span>
+                </div>
+                <div class="legend-grid">
+                    <div class="legend-item"><span class="dot dot-legen"></span><span class="truncate"><span aria-hidden="true">🧱</span> <strong>Sachen legen</strong></span></div>
+                    <div class="legend-item"><span class="dot dot-pantomime"></span><span class="truncate"><span aria-hidden="true">🎭</span> <strong>Pantomime</strong></span></div>
+                    <div class="legend-item"><span class="dot dot-erklaeren"></span><span class="truncate"><span aria-hidden="true">💬</span> <strong>Erklären</strong></span></div>
+                    <div class="legend-item"><span class="dot dot-zeichnen"></span><span class="truncate"><span aria-hidden="true">🎨</span> <strong>Zeichnen</strong></span></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Fußzeile -->
+    <footer class="footer">
+        <p>Tipp: Klicke direkt auf das Rad, den Button oder drücke die Leertaste zum Drehen.</p>
+        <p class="footer-links">
+            <a href="rechtliches.html#impressum">Impressum</a> ·
+            <a href="rechtliches.html#datenschutz">Datenschutz</a> ·
+            <span>Version 1.0.0</span>
+        </p>
+    </footer>
+
+    <!-- Ebene für das Konfetti -->
+    <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
