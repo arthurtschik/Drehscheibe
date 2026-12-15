@@ -53,29 +53,8 @@
         categories[0], categories[1], categories[2], categories[3]
     ];
 
-    // Begriffe für Runden ohne eigene Spielkarten
-    const partyWords = [
-        'Waschmaschine', 'Zahnarztstuhl', 'Achterbahn', 'Kaffeemaschine', 'Schlafwandler',
-        'Bananenschale', 'Staubsaugerroboter', 'Feuerwehreinsatz', 'Zeitlupe', 'Pizzabäcker',
-        'Gartenzwerg', 'Lagerfeuer', 'Känguru', 'Schneeballschlacht', 'Handy-Akku leer',
-        'Fallschirmsprung', 'Wackelpudding', 'Einkaufswagen', 'Geisterbahn', 'Sonnenbrand',
-        'Regenschirm im Sturm', 'Schatzsuche', 'Spiegelei braten', 'Luftgitarre', 'Ritterrüstung',
-        'Bauchredner', 'Taucherbrille', 'Hängematte', 'Kaktus umarmen', 'Rolltreppe',
-        'Leuchtturm', 'Zahnbürste', 'Schneemann', 'Hubschrauber', 'Tannenbaum schmücken',
-        'Zirkusdirektor', 'Seifenblasen', 'Kuckucksuhr', 'Fahrradkette', 'Elefant im Porzellanladen',
-        'Wäscheleine', 'Mikrowelle', 'Vulkanausbruch', 'Picknick im Regen', 'Gummistiefel',
-        'Bügeleisen', 'Kopfkissenschlacht', 'Zauberer', 'Wetterbericht', 'Schildkröte',
-        'Trampolin', 'Eiskunstlauf', 'Fliegenklatsche', 'Sandburg', 'Dinosaurier',
-        'Zugverspätung', 'Popcorn', 'Kühlschrank', 'Brieftaube', 'Rasenmäher',
-        'Weihnachtsmann im Kamin', 'Strandkorb', 'Selfie', 'Rodelbahn', 'Schornsteinfeger',
-        'Mückenstich', 'Kaugummi', 'Tiefseetaucher', 'Hochzeitstorte', 'Wasserrutsche',
-        'Kartenhaus', 'Fußballtor', 'Hamsterrad', 'Flaschenpost', 'Murmeltier',
-        'Schneckenrennen', 'Autowaschanlage', 'Ventilator', 'Gespenst', 'Pinguin',
-        'Heißluftballon', 'Bowling', 'Zeltaufbau', 'Toaster', 'Marathonlauf',
-        'Teebeutel', 'Igel', 'Schaukelstuhl', 'Zahnfee', 'Wimpernschlag',
-        'Sprungbrett', 'Kletterwand', 'Briefkasten', 'Stau auf der Autobahn', 'Feuerwerk',
-        'Sockenschublade', 'Karussell', 'Schmetterling', 'Rakete', 'Lieblingslied summen'
-    ];
+    // Begriffe für Runden ohne eigene Spielkarten (500 Stück, siehe js/begriffe.js)
+    const partyWords = (typeof PARTY_WORDS !== 'undefined' && PARTY_WORDS.length) ? PARTY_WORDS : ['Kaffeemaschine'];
 
     /* =========================================================
        2. TÖNE (Web Audio, alles im Browser erzeugt)

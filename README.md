@@ -10,7 +10,7 @@ Interaktives Glücksrad für Partyspiele: Das Rad lost aus, ob der Begriff **gel
 - Drehen per Klick aufs Rad, Mittelknopf, großen Knopf oder **Leertaste**
 - Klick-Geräusch an jedem Pin, Akkord und Konfetti beim Ergebnis (Ton abschaltbar)
 - Runden-Timer mit 45 / 60 / 90 Sekunden, Ticken in den letzten 5 Sekunden, Summer am Ende
-- Zufalls-Begriffe (100 Stück, keine Wiederholung, bis alle dran waren)
+- Zufalls-Begriffe (500 Stück, keine Wiederholung, bis alle dran waren)
 - Läuft auf Handy, Tablet, Laptop und Fernseher
 
 ## Technik
@@ -24,6 +24,7 @@ Die Seite lädt nichts von fremden Servern und speichert nichts auf dem Gerät.
 | `index.html` | Aufbau der Seite |
 | `css/style.css` | Aussehen (Farben, Layout, Animationen) |
 | `js/app.js` | Rad, Töne, Konfetti, Begriffe, Timer |
+| `js/begriffe.js` | Die 500 Zufalls-Begriffe, nach Themen gruppiert |
 | `rechtliches.html` | Impressum und Datenschutzerklärung |
 | `fonts/` | Schriftdateien und Lizenzen (SIL OFL 1.1) |
 | `favicon.svg` | Symbol im Browser-Tab |
