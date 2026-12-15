@@ -10,7 +10,7 @@ Interaktives Glücksrad für Partyspiele: Das Rad lost aus, ob der Begriff **gel
 - Drehen per Klick aufs Rad, Mittelknopf, großen Knopf oder **Leertaste**
 - Klick-Geräusch an jedem Pin, Akkord und Konfetti beim Ergebnis (Ton abschaltbar)
 - Runden-Timer mit 45 / 60 / 90 Sekunden, Ticken in den letzten 5 Sekunden, Summer am Ende
-- Zufalls-Begriffe (500 Stück, keine Wiederholung, bis alle dran waren)
+- Geheimer Begriff: 500 Begriffe, großer Knopf „Begriff ziehen“ mit Walzen-Animation, Verdecken per 🙈, keine Wiederholung, bis alle dran waren
 - Läuft auf Handy, Tablet, Laptop und Fernseher
 
 ## Technik

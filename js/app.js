@@ -460,13 +460,144 @@
         return lastWord;
     }
 
-    function generateRandomWord() {
-        document.getElementById('secretWordText').textContent = nextWord();
-        document.getElementById('wordBox').hidden = false;
+    const wordStage = document.getElementById('wordStage');
+    const wordText = document.getElementById('secretWordText');
+    const wordBtn = document.getElementById('wordBtn');
+    const wordBtnText = document.getElementById('wordBtnText');
+    const hideWordBtn = document.getElementById('hideWordBtn');
+    const wordCounter = document.getElementById('wordCounter');
+    let isRollingWord = false;
+
+    // Leises, helles Klicken für jede Station der Wort-Walze
+    function playRollTick(step) {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(880 + step * 25, t);
+            gain.gain.setValueAtTime(0.05, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.035);
+        } catch (e) { /* ignorieren */ }
     }
 
-    function hideWord() {
-        document.getElementById('wordBox').hidden = true;
+    // Kurzes „Pling-Pling“, wenn der Begriff feststeht
+    function playRevealSound() {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+            [987.77, 1318.51].forEach((freq, idx) => { // H5, E6
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const start = audioCtx.currentTime + idx * 0.09;
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, start);
+                gain.gain.setValueAtTime(0.16, start);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(start);
+                osc.stop(start + 0.36);
+            });
+        } catch (e) { /* ignorieren */ }
+    }
+
+    // Schriftgröße so wählen, dass auch das längste Wort in eine Zeile passt (kein Umbruch mitten im Wort)
+    const measureCtx = document.createElement('canvas').getContext('2d');
+    function setWordText(text) {
+        wordText.textContent = text;
+        wordText.style.fontSize = '';
+        if (wordStage.classList.contains('is-empty')) return;
+        const cs = getComputedStyle(wordText);
+        const size = parseFloat(cs.fontSize);
+        measureCtx.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+        const longest = Math.max.apply(null, text.split(/\s+/).map(t => measureCtx.measureText(t).width));
+        const available = wordStage.clientWidth - 40;
+        if (longest > available) wordText.style.fontSize = Math.floor(size * available / longest) + 'px';
+    }
+
+    function animateWord(keyframes, duration) {
+        if (reduceMotion || !wordText.animate) return;
+        wordText.animate(keyframes, { duration: duration, easing: 'ease-out' });
+    }
+
+    function updateWordCounter() {
+        const left = wordBag.length;
+        wordCounter.textContent = left === 0
+            ? 'alle ' + partyWords.length + ' durch – neu gemischt'
+            : 'noch ' + left + ' von ' + partyWords.length;
+    }
+
+    function setCovered(covered) {
+        wordStage.classList.toggle('is-covered', covered);
+        hideWordBtn.setAttribute('aria-pressed', String(covered));
+        const label = covered ? 'Begriff zeigen' : 'Begriff verdecken';
+        hideWordBtn.title = label;
+        hideWordBtn.setAttribute('aria-label', label);
+        hideWordBtn.textContent = covered ? '👀' : '🙈';
+    }
+
+    // Walze: Begriffe rattern durch, werden langsamer und bleiben beim gezogenen Begriff stehen
+    function generateRandomWord() {
+        if (isRollingWord) return;
+        initAudio();
+        const finalWord = nextWord();
+        isRollingWord = true;
+        wordBtn.disabled = true;
+        hideWordBtn.disabled = true;
+        wordStage.disabled = true;
+        wordBtnText.textContent = 'Wird gezogen...';
+        setCovered(false);
+        wordStage.classList.remove('is-empty', 'is-landed');
+        wordStage.classList.add('is-rolling');
+
+        const land = () => {
+            setWordText(finalWord);
+            wordStage.classList.remove('is-rolling');
+            wordStage.classList.add('is-landed');
+            animateWord([
+                { transform: 'translateY(-60%) scale(0.85)', opacity: 0, filter: 'blur(3px)' },
+                { transform: 'translateY(6%) scale(1.1)', opacity: 1, filter: 'blur(0)', offset: 0.6 },
+                { transform: 'translateY(0) scale(1)', opacity: 1, filter: 'blur(0)' }
+            ], 420);
+            playRevealSound();
+            isRollingWord = false;
+            wordBtn.disabled = false;
+            hideWordBtn.disabled = false;
+            wordStage.disabled = false;
+            wordBtnText.textContent = 'Neuer Begriff';
+            updateWordCounter();
+        };
+
+        if (reduceMotion) { land(); return; }
+
+        let delay = 45;
+        let step = 0;
+        let previous = '';
+        const roll = () => {
+            if (delay > 260) { land(); return; }
+            let w;
+            do { w = partyWords[Math.floor(Math.random() * partyWords.length)]; } while (w === previous && partyWords.length > 1);
+            previous = w;
+            setWordText(w);
+            animateWord([
+                { transform: 'translateY(-70%)', opacity: 0.2, filter: 'blur(2px)' },
+                { transform: 'translateY(0)', opacity: 1, filter: 'blur(0)' }
+            ], Math.max(40, delay - 5));
+            playRollTick(step++);
+            delay *= 1.13;
+            setTimeout(roll, delay);
+        };
+        roll();
+    }
+
+    function toggleWordCover() {
+        if (isRollingWord || wordStage.classList.contains('is-empty')) return;
+        setCovered(!wordStage.classList.contains('is-covered'));
     }
 
     /* =========================================================
@@ -567,8 +698,9 @@
     centerBtn.addEventListener('click', spinWheel);
     canvas.addEventListener('click', spinWheel);
     document.getElementById('soundToggleBtn').addEventListener('click', toggleSound);
-    document.getElementById('wordBtn').addEventListener('click', generateRandomWord);
-    document.getElementById('hideWordBtn').addEventListener('click', hideWord);
+    wordBtn.addEventListener('click', generateRandomWord);
+    hideWordBtn.addEventListener('click', toggleWordCover);
+    wordStage.addEventListener('click', toggleWordCover);
     timerStartBtn.addEventListener('click', toggleTimer);
     document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
     document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -589,6 +721,7 @@
 
     drawWheel();
     updateTimerUI();
+    wordCounter.textContent = partyWords.length + ' Begriffe';
     // Sobald die Schrift Fredoka geladen ist, Rad mit ihr neu zeichnen
     if (document.fonts && document.fonts.load) {
         document.fonts.load('700 22px "Fredoka"').then(() => { if (!isSpinning) drawWheel(); }).catch(() => {});

@@ -69,7 +69,7 @@
             </div>
         </section>
 
-        <!-- Rechte Spalte: Ergebnis, Timer, Legende -->
+        <!-- Rechte Spalte: Ergebnis, Begriff, Timer -->
         <section class="side-col">
 
             <!-- 1. Ergebnis -->
@@ -90,28 +90,33 @@
                         </p>
                     </div>
                 </div>
+            </div>
 
-                <!-- Zufalls-Begriff -->
-                <div class="word-area">
-                    <div class="word-row">
-                        <span class="muted small">Keine Spielkarten zur Hand?</span>
-                        <button id="wordBtn" class="chip-btn" type="button">
-                            <span aria-hidden="true">💡</span> Zufalls-Begriff
-                        </button>
+            <!-- 2. Geheimer Begriff -->
+            <div class="card card-word">
+                <div class="card-head">
+                    <div class="timer-title">
+                        <span aria-hidden="true">💡</span>
+                        <h3>Geheimer Begriff</h3>
                     </div>
-                    <div id="wordBox" class="word-box" hidden>
-                        <div>
-                            <span class="word-label">Geheimer Begriff:</span>
-                            <span id="secretWordText" class="word-text"></span>
-                        </div>
-                        <button id="hideWordBtn" class="ghost-btn" type="button">
-                            Verbergen <span aria-hidden="true">🙈</span>
-                        </button>
-                    </div>
+                    <span id="wordCounter" class="muted small">500 Begriffe</span>
+                </div>
+
+                <button id="wordStage" class="word-stage is-empty" type="button" aria-label="Begriff zeigen oder verdecken" disabled>
+                    <span id="secretWordText" class="word-text" aria-live="polite">Keine Spielkarten? Zieh einen Begriff!</span>
+                    <span class="word-cover" aria-hidden="true"><span class="word-cover-icon">🙈</span> Verdeckt – tippen zum Zeigen</span>
+                </button>
+
+                <div class="word-actions">
+                    <button id="wordBtn" class="btn-word" type="button">
+                        <span aria-hidden="true">🎲</span>
+                        <span id="wordBtnText">Begriff ziehen</span>
+                    </button>
+                    <button id="hideWordBtn" class="word-hide" type="button" aria-pressed="false" title="Begriff verdecken" aria-label="Begriff verdecken" disabled>🙈</button>
                 </div>
             </div>
 
-            <!-- 2. Timer -->
+            <!-- 3. Timer -->
             <div class="card card-timer">
                 <div class="card-head">
                     <div class="timer-title">
@@ -141,20 +146,6 @@
                 </div>
             </div>
 
-            <!-- 3. Legende -->
-            <div class="card card-legend">
-                <div class="legend-head">
-                    <span>Kategorien auf dem Rad</span>
-                    <span>Jede 2× gegenüberliegend</span>
-                </div>
-                <div class="legend-grid">
-                    <div class="legend-item"><span class="dot dot-legen"></span><span class="truncate"><span aria-hidden="true">🧱</span> <strong>Sachen legen</strong></span></div>
-                    <div class="legend-item"><span class="dot dot-pantomime"></span><span class="truncate"><span aria-hidden="true">🎭</span> <strong>Pantomime</strong></span></div>
-                    <div class="legend-item"><span class="dot dot-erklaeren"></span><span class="truncate"><span aria-hidden="true">💬</span> <strong>Erklären</strong></span></div>
-                    <div class="legend-item"><span class="dot dot-zeichnen"></span><span class="truncate"><span aria-hidden="true">🎨</span> <strong>Zeichnen</strong></span></div>
-                </div>
-            </div>
-
         </section>
     </main>
 
@@ -164,7 +155,7 @@
         <p class="footer-links">
             <a href="rechtliches.html#impressum">Impressum</a> ·
             <a href="rechtliches.html#datenschutz">Datenschutz</a> ·
-            <span>Version 1.1.0</span>
+            <span>Version 1.2.0</span>
         </p>
     </footer>
 
